@@ -20,6 +20,12 @@ from sklearn.metrics import (
 
 app = Flask(__name__)
 
+
+@app.route("/health")
+def health():
+    """Lightweight health check for the hosting platform."""
+    return {"status": "ok"}, 200
+
 # Define project directory
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
