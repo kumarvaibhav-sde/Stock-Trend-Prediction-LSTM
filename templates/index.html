@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Stock Trend Prediction</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        /* ==============================
+           GENERAL PAGE STYLING
+        ============================== */
+
+        html,
+        body {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            background-color: #ffffff;
+            color: #212529;
+            font-family: Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .page-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 50px auto 0;
+            padding: 0 15px;
+        }
+
+        /* Main Heading */
+
+        .main-heading {
+            font-size: 36px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+
+        /* ==============================
+           STOCK INPUT FORM
+        ============================== */
+
+        .stock-form {
+            margin-bottom: 25px;
+        }
+
+        .stock-form label {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .stock-form input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ced4da;
+            border-radius: 8px;
+            font-size: 17px;
+        }
+
+        .stock-form input:focus {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+
+        .stock-form button {
+            padding: 10px 22px;
+            font-size: 17px;
+            border-radius: 8px;
+        }
+
+
+        /* ==============================
+           COMMON CARD STYLING
+        ============================== */
+
+        .card {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            background-color: #ffffff;
+            border: 1px solid #dee2e6 !important;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #212529;
+        }
+
+
+        /* ==============================
+           NEXT TRADING DAY PREDICTION
+        ============================== */
+
+        .next-day-card {
+            margin-top: 25px;
+            margin-bottom: 30px;
+        }
+
+        .next-day-card .card-body {
+            padding: 30px 25px;
+        }
+
+        .next-day-card .card-title {
+            font-size: 27px;
+            margin-bottom: 18px;
+        }
+
+        .next-day-card h1 {
+            font-size: 42px;
+            font-weight: 700;
+            margin: 12px 0 20px;
+        }
+
+        .next-day-card h5 {
+            margin-top: 12px;
+        }
+
+        .next-day-card hr {
+            margin: 22px 0;
+        }
+
+        .next-day-card .row {
+            row-gap: 15px;
+        }
+
+
+        /* ==============================
+           CHART STYLING
+        ============================== */
+
+        .chart-container {
+            width: 100%;
+            margin-top: 35px;
+            margin-bottom: 30px;
+        }
+
+        .chart-container h3 {
+            font-size: 23px;
+            font-weight: 600;
+            margin-bottom: 18px;
+        }
+
+        .chart-container img {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+
+        /* ==============================
+           MODEL PERFORMANCE EVALUATION
+        ============================== */
+
+        .evaluation-section {
+            width: 100%;
+            margin-top: 55px;
+            margin-bottom: 50px;
+        }
+
+        .evaluation-section h2 {
+            font-size: 29px;
+            font-weight: 600;
+        }
+
+        .evaluation-section .row {
+            row-gap: 20px;
+        }
+
+        .evaluation-section .card {
+            min-height: 180px;
+        }
+
+        .evaluation-section .card-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .evaluation-section .card h3 {
+            font-weight: 700;
+            margin: 12px 0;
+        }
+
+        .evaluation-section .card p {
+            margin-bottom: 0;
+        }
+
+
+        /* ==============================
+           DESCRIPTIVE DATA TABLE
+        ============================== */
+
+        .descriptive-section {
+            width: 100%;
+            margin-top: 40px;
+            margin-bottom: 30px;
+        }
+
+        .descriptive-title {
+            font-size: 25px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .descriptive-section .table-responsive {
+            width: 100%;
+            margin-top: 15px;
+            overflow-x: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+        }
+
+        .descriptive-section table {
+            width: 100%;
+            margin-bottom: 0;
+            border-collapse: collapse;
+            color: #212529;
+            font-size: 16px;
+        }
+
+        .descriptive-section table th,
+        .descriptive-section table td {
+            padding: 12px 15px;
+            border: 1px solid #dee2e6;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .descriptive-section table th {
+            font-weight: 700;
+            background-color: #f8f9fa;
+        }
+
+        .descriptive-section table tbody tr:hover {
+            background-color: #f8fdf9;
+        }
+
+
+        /* ==============================
+           DOWNLOAD DATASET
+        ============================== */
+
+        .download-link {
+            margin-top: 25px;
+            margin-bottom: 30px;
+        }
+
+        .download-link .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+        }
+
+
+        /* ==============================
+           FOOTER
+        ============================== */
+
+        .page-footer {
+            margin-top: 55px;
+            padding: 25px 10px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .page-footer h6 {
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .page-footer a {
+            color: #0d6efd;
+            text-decoration: none;
+        }
+
+        .page-footer a:hover {
+            text-decoration: underline;
+        }
+
+
+        /* ==============================
+           RESPONSIVE DESIGN
+        ============================== */
+
+        @media (max-width: 768px) {
+
+            .page-container {
+                margin-top: 25px;
+                padding: 0 12px;
+            }
+
+            .main-heading {
+                font-size: 28px;
+                margin-bottom: 22px;
+            }
+
+            .stock-form label {
+                font-size: 16px;
+            }
+
+            .next-day-card .card-body {
+                padding: 20px 15px;
+            }
+
+            .next-day-card .card-title {
+                font-size: 22px;
+            }
+
+            .next-day-card h1 {
+                font-size: 34px;
+            }
+
+            .chart-container h3 {
+                font-size: 19px;
+            }
+
+            .evaluation-section {
+                margin-top: 40px;
+            }
+
+            .evaluation-section h2 {
+                font-size: 24px;
+            }
+
+            .evaluation-section .card {
+                min-height: 150px;
+            }
+
+            .descriptive-title {
+                font-size: 21px;
+            }
+
+            .descriptive-section table {
+                min-width: 650px;
+                font-size: 14px;
+            }
+
+            .descriptive-section table th,
+            .descriptive-section table td {
+                padding: 9px;
+            }
+
+            .page-footer {
+                margin-top: 35px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="page-container">
+
+        <!-- ==============================
+             PAGE HEADING
+        ============================== -->
+
+        <h1 class="main-heading">
+            Stock Trend Prediction
+        </h1>
+
+
+        <!-- ==============================
+             STOCK INPUT FORM
+        ============================== -->
+
+        <form method="POST" class="stock-form">
+
+            <div class="mb-3">
+
+                <label for="stock" class="form-label">
+                    Enter Stock Ticker:
+                </label>
+
+                <input
+                    type="text"
+                    class="form-control"
+                    id="stock"
+                    name="stock"
+                    value="{{ request.form.get('stock', 'AAPL') }}"
+                >
+
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Submit
+            </button>
+
+        </form>
+
+
+        <!-- ==============================
+             NEXT TRADING DAY PREDICTION
+        ============================== -->
+
+        {% if next_day_price is defined %}
+
+        <div class="card shadow-sm text-center next-day-card">
+
+            <div class="card-body">
+
+                <h3 class="card-title mb-3">
+                    Next Trading Day Prediction
+                </h3>
+
+                <p class="text-muted mb-1">
+                    Stock: {{ stock }}
+                </p>
+
+                <h5 class="text-muted">
+                    Predicted Closing Price
+                </h5>
+
+                <h1 class="text-success fw-bold">
+                    {{ "%.2f"|format(next_day_price) }}
+                </h1>
+
+                <hr>
+                
+                <div class="row">
+
+                    <!-- Last Available Trading Date -->
+                    <div class="col-md-4 mb-3">
+                        <p class="text-muted mb-1">
+                            Last Available Trading Date
+                        </p>
+                        <h6>{{ last_trading_date }}</h6>
+                    </div>
+
+                    <!-- Last Closing Price -->
+                    <div class="col-md-4 mb-3">
+                        <p class="text-muted mb-1">
+                            Closing Price of Last Available Trading Date
+                        </p>
+                        <h6 class="fw-bold text-primary">
+                            {{ "%.2f"|format(last_closing_price) }}
+                        </h6>
+                    </div>
+
+                    <!-- Predicted Trading Date -->
+                    <div class="col-md-4 mb-3">
+                        <p class="text-muted mb-1">
+                            Predicted Trading Date
+                        </p>
+                        <h6>{{ next_prediction_date }}</h6>
+                    </div>
+
+                </div>
+
+
+                <small class="text-muted">
+                    This is an LSTM model forecast, not a guaranteed market price.
+                </small>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- ==============================
+             EMA 20 AND 50 CHART
+        ============================== -->
+
+        {% if plot_path_ema_20_50 %}
+        <div class="chart-container">
+            <h3>Closing Price vs Time (20 & 50 Days EMA)</h3>
+            <img src="{{ url_for('static', filename='ema_20_50.png') }}" class="img-fluid" alt="EMA 20 & 50">
+        </div>
+        {% endif %}
+        
+        {% if plot_path_ema_100_200 %}
+        <div class="chart-container">
+            <h3>Closing Price vs Time (100 & 200 Days EMA)</h3>
+            <img src="{{ url_for('static', filename='ema_100_200.png') }}" class="img-fluid" alt="EMA 100 & 200">
+        </div>
+        {% endif %}
+        
+        {% if plot_path_prediction %}
+        <div class="chart-container">
+            <h3>Prediction vs Original Trend</h3>
+            <img src="{{ url_for('static', filename='stock_prediction.png') }}" class="img-fluid" alt="Prediction vs Original">
+        </div>
+        {% endif %}
+
+        {% if metrics %}
+        <div class="container mt-5 mb-5">
+
+            <h2 class="text-center mb-2">
+                Model Performance Evaluation
+            </h2>
+
+            <p class="text-center text-muted mb-4">
+                LSTM Model Evaluation on Held-Out Test Data
+            </p>
+
+            <div class="row g-4">
+                <!-- MAE -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">MAE</h5>
+                            <h3 class="text-primary">
+                                {{ metrics.MAE }}
+                            </h3>
+                            <p class="text-muted">
+                                Mean Absolute Error
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MSE -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">MSE</h5>
+                            <h3 class="text-primary">
+                                {{ metrics.MSE }}
+                            </h3>
+                            <p class="text-muted">
+                                Mean Squared Error
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RMSE -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">RMSE</h5>
+                            <h3 class="text-primary">
+                                {{ metrics.RMSE }}
+                            </h3>
+                            <p class="text-muted">
+                                Root Mean Squared Error
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MAPE -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">MAPE</h5>
+                            <h3 class="text-success">
+                                {{ metrics.MAPE }}%
+                            </h3>
+                            <p class="text-muted">
+                                Mean Absolute Percentage Error
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- R2 -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">R² Score</h5>
+                            <h3 class="text-success">
+                                {{ metrics.R2 }}
+                            </h3>
+                            <p class="text-muted">
+                                Coefficient of Determination
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Directional Accuracy -->
+                <div class="col-md-4">
+                    <div class="card shadow-sm text-center h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">
+                                Directional Accuracy
+                            </h5>
+                            <h3 class="text-success">
+                                {{ metrics["Directional Accuracy"] }}%
+                            </h3>
+                            <p class="text-muted">
+                                Correct Upward/Downward Predictions
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endif %}
+
+        <!---{% if data_desc %}
+        <div class="table-responsive">
+            <h3 class="mt-4">Descriptive Data from Jan 2000 to Nov 2026</h3>
+            {{ data_desc | safe }}
+        </div>
+        {% endif %}--->
+
+        {% if data_desc %}
+        <div class="table-responsive">
+            <h3 class="mt-4">
+                Descriptive Data from {{ date_range }}
+            </h3>
+
+            {{ data_desc | safe }}
+        </div>
+        {% endif %}
+
+        
+        {% if dataset_link %}
+        <div class="download-link">
+            <a href="{{ url_for('download_file', filename=dataset_link)}}" class="btn btn-success" download>Download Dataset (CSV)</a>
+        </div>
+        {% endif %}
+
+
+        <!-- Footer -->
+        <footer class="text-center mt-5 py-4 border-top">
+
+            <h6>
+                Stock Trend Prediction Using LSTM
+            </h6>
+
+            <p class="text-muted mb-2">
+                Machine Learning & Flask Web Application
+            </p>
+
+            <p class="mb-2">
+                <strong>Author:</strong> Kumar Vaibhav
+            </p>
+
+            <p class="mb-0">
+
+                <a
+                    href="https://github.com/kumarvaibhav-sde"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    GitHub
+                </a>
+
+                &nbsp; | &nbsp;
+
+                <a
+                    href="https://linkedin.com/in/kumarvaibhav-sde"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    LinkedIn
+                </a>
+
+            </p>
+
+            <small class="text-muted d-block mt-3">
+                © 2026 Kumar Vaibhav. All Rights Reserved.
+            </small>
+
+        </footer>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+
+</body>
+</html>
+    
