@@ -136,6 +136,12 @@ def index():
 
         # Transform test data using the already-fitted scaler
         input_data = scaler.fit_transform(final_df)
+        
+
+        print("Training maximum:", data_training.max().values, flush=True)
+        print("Testing maximum:", data_testing.max().values, flush=True)
+        print("Final data maximum:", final_df.max().values, flush=True)
+        print("Scaler maximum:", scaler.data_max_, flush=True)
 
         print("Transformed input minimum:", np.min(input_data), flush=True)
         print("Transformed input maximum:", np.max(input_data), flush=True)
@@ -153,16 +159,10 @@ def index():
 
 
         # Generate predictions
-        '''print(f"Starting test prediction: {x_test.shape}", flush=True)
-
-        y_predicted = model.predict(x_test,batch_size=256,verbose=0)
-
-        print(f"Test prediction completed: {y_predicted.shape}",flush=True)'''
-
         print(f"Starting test prediction: {x_test.shape}", flush=True)
 
         prediction_batches = []
-        batch_size = 32
+        batch_size = 128
 
         for start_index in range(0, len(x_test), batch_size):
 
@@ -173,8 +173,12 @@ def index():
                 flush=True
             )
 
+            batch = x_test[start_index:end_index].astype(
+                np.float32, copy=False
+            )
+
             batch_prediction = model(
-                x_test[start_index:end_index],
+                batch,
                 training=False
             ).numpy()
 
@@ -188,8 +192,9 @@ def index():
         y_predicted = np.concatenate(prediction_batches, axis=0)
 
         print(
-            f"Test prediction completed: {y_predicted.shape}",flush=True)
-
+            f"Test prediction completed: {y_predicted.shape}",
+            flush=True
+        )
 
 
         # Debug normalized predictions BEFORE inverse scaling
@@ -228,15 +233,10 @@ def index():
         latest_100_scaled = scaler.transform(latest_100_days)
 
         # Prepare LSTM input: (1, 100, 1)
-        next_day_input = np.array(latest_100_scaled).reshape(1, 100, 1)
+        next_day_input = np.array(latest_100_scaled, dtype=np.float32).reshape(1, 100, 1)
 
         # Generate next-day prediction
         print("Starting next-day prediction...", flush=True)
-        '''next_day_scaled_prediction = model.predict(
-            next_day_input,
-            verbose=0
-        )'''
-
         next_day_scaled_prediction = model(
             next_day_input,
             training=False
