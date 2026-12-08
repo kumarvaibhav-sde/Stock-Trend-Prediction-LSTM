@@ -153,11 +153,44 @@ def index():
 
 
         # Generate predictions
-        print(f"Starting test prediction: {x_test.shape}", flush=True)
+        '''print(f"Starting test prediction: {x_test.shape}", flush=True)
 
         y_predicted = model.predict(x_test,batch_size=256,verbose=0)
 
-        print(f"Test prediction completed: {y_predicted.shape}",flush=True)
+        print(f"Test prediction completed: {y_predicted.shape}",flush=True)'''
+
+        print(f"Starting test prediction: {x_test.shape}", flush=True)
+
+        prediction_batches = []
+        batch_size = 32
+
+        for start_index in range(0, len(x_test), batch_size):
+
+            end_index = min(start_index + batch_size, len(x_test))
+
+            print(
+                f"Predicting batch: {start_index} to {end_index}",
+                flush=True
+            )
+
+            batch_prediction = model(
+                x_test[start_index:end_index],
+                training=False
+            ).numpy()
+
+            prediction_batches.append(batch_prediction)
+
+            print(
+                f"Completed batch: {start_index} to {end_index}",
+                flush=True
+            )
+
+        y_predicted = np.concatenate(prediction_batches, axis=0)
+
+        print(
+            f"Test prediction completed: {y_predicted.shape}",flush=True)
+
+
 
         # Debug normalized predictions BEFORE inverse scaling
         print("\n===== MODEL OUTPUT DEBUG =====")
@@ -199,10 +232,16 @@ def index():
 
         # Generate next-day prediction
         print("Starting next-day prediction...", flush=True)
-        next_day_scaled_prediction = model.predict(
+        '''next_day_scaled_prediction = model.predict(
             next_day_input,
             verbose=0
-        )
+        )'''
+
+        next_day_scaled_prediction = model(
+            next_day_input,
+            training=False
+        ).numpy()
+
         print("Next-day prediction completed.", flush=True)
 
 
