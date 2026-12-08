@@ -16,7 +16,7 @@ from sklearn.metrics import (
     mean_absolute_percentage_error,
     r2_score
 )
-
+import re
 
 app = Flask(__name__)
 
@@ -46,9 +46,9 @@ print("Model input shape:", model.input_shape)
 @app.route('/', methods=['GET', 'POST'])
 def index():
     if request.method == 'POST':
-        stock = request.form.get('stock')
-        if not stock:
-            stock = 'AAPL'  # Default stock if none is entered
+        stock = (request.form.get('stock') or 'AAPL').strip().upper()
+        if not re.fullmatch(r'[A-Z0-9.^=-]{1,20}', stock):
+            return "Invalid stock ticker.", 400
         
         # Define the start and end dates for stock data
         start = dt.datetime(2000, 1, 1)
@@ -153,7 +153,11 @@ def index():
 
 
         # Generate predictions
-        y_predicted = model.predict(x_test, verbose=0)
+        print(f"Starting test prediction: {x_test.shape}", flush=True)
+
+        y_predicted = model.predict(x_test,batch_size=256,verbose=0)
+
+        print(f"Test prediction completed: {y_predicted.shape}",flush=True)
 
         # Debug normalized predictions BEFORE inverse scaling
         print("\n===== MODEL OUTPUT DEBUG =====")
@@ -194,10 +198,13 @@ def index():
         next_day_input = np.array(latest_100_scaled).reshape(1, 100, 1)
 
         # Generate next-day prediction
+        print("Starting next-day prediction...", flush=True)
         next_day_scaled_prediction = model.predict(
             next_day_input,
             verbose=0
         )
+        print("Next-day prediction completed.", flush=True)
+
 
         # Convert normalized prediction to actual stock price
         next_day_price = scaler.inverse_transform(
@@ -242,6 +249,8 @@ def index():
             raise ValueError("Mismatch between test dates and prediction values")
 
         # Calculate evaluation metrics
+        print("Starting evaluation metrics calculation...", flush=True)
+
         mae = mean_absolute_error(actual, predicted)
 
         mse = mean_squared_error(actual, predicted)
@@ -277,9 +286,12 @@ def index():
             "Directional Accuracy": round(float(directional_accuracy), 2)
         }
 
-        print("Model Evaluation Results:")
-        print(metrics)
+        print("Evaluation metrics completed.", flush=True)
 
+        print("Model Evaluation Results:", metrics, flush=True)
+
+
+        print("Starting chart generation...", flush=True)
 
         # Plot 1: Closing Price vs Time Chart with 20 & 50 Days EMA
         fig1, ax1 = plt.subplots(figsize=(12, 6))
@@ -290,8 +302,9 @@ def index():
         ax1.set_xlabel("Time")
         ax1.set_ylabel("Price")
         ax1.legend()
+        fig1.tight_layout()
         ema_chart_path = os.path.join(STATIC_DIR, "ema_20_50.png")
-        fig1.savefig(ema_chart_path)
+        fig1.savefig(ema_chart_path,dpi=100,bbox_inches="tight")
         plt.close(fig1)
         
         # Plot 2: Closing Price vs Time Chart with 100 & 200 Days EMA
@@ -303,8 +316,9 @@ def index():
         ax2.set_xlabel("Time")
         ax2.set_ylabel("Price")
         ax2.legend()
-        ema_chart_path_100_200 = os.path.join(STATIC_DIR, "ema_100_200.png")        
-        fig2.savefig(ema_chart_path_100_200)
+        fig2.tight_layout()
+        ema_chart_path_100_200 = os.path.join(STATIC_DIR, "ema_100_200.png") 
+        fig2.savefig(ema_chart_path_100_200,dpi=100,bbox_inches="tight")
         plt.close(fig2)
         
 
@@ -316,24 +330,16 @@ def index():
         ax3.set_xlabel("Time")
         ax3.set_ylabel("Stock Price")
         ax3.legend()
-
         fig3.tight_layout()
-
         prediction_chart_path = os.path.join(STATIC_DIR, "stock_prediction.png")
-
-        fig3.savefig(prediction_chart_path)
+        fig3.savefig(prediction_chart_path,dpi=100,bbox_inches="tight")
         plt.close(fig3)
 
+        print("All three charts generated successfully.", flush=True)
         
-        # Save dataset as CSV
-        '''csv_file_path = os.path.join(STATIC_DIR, f"{stock}_dataset.csv")
-        df.to_csv(csv_file_path)'''
-        
+        # Save dataset as CSV    
         csv_filename = f"{stock}_dataset.csv"
-        csv_file_path = os.path.join(
-            STATIC_DIR,
-            csv_filename
-        )
+        csv_file_path = os.path.join(STATIC_DIR,csv_filename)
 
         df.to_csv(csv_file_path)
         print("CSV saved successfully:", csv_file_path, flush=True)
@@ -341,7 +347,7 @@ def index():
 
 
         
-
+        print("Preparing final webpage response...", flush=True)
         # Return the rendered template with charts and dataset                
         return render_template('index.html',
                                 plot_path_ema_20_50=ema_chart_path,
